@@ -34,7 +34,7 @@ Setup: `pip install geopandas osmnx pygris python-dotenv requests` and copy `.en
 The Community FactFinder park layer for the study area is committed (`data/raw/parks/cff_parks_region.gpkg`);
 `CFF_PARKS_SHP` is only needed to rebuild it from the statewide file.
 
-**Live dashboard:** https://haywardrec.github.io/hard-parks-equity-v2/ (GitHub Pages, serves `dashboard/`).
+**Live dashboard:** https://haywardrec.github.io/hard-parks-equity-grant/ (GitHub Pages, serves `dashboard/`).
 
 ## Settings (`config.py`)
 
