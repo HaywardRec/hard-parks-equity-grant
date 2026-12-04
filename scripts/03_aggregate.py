@@ -176,7 +176,8 @@ def aggregate(blocks, sheds, parks, cff):
     acres = parks.set_index("park_name")["park_acres"]
     out["park_acres"] = out["park_name"].map(acres).to_numpy()
     out["residents_per_park_acre"] = out["served_population"] / out["park_acres"]
-    out["hard_park_acres_in_shed"] = park_acres_in(sheds, parks)
+    hard_union = gpd.GeoDataFrame(geometry=[parks.union_all()], crs=parks.crs).explode(index_parts=False).reset_index(drop=True)
+    out["hard_park_acres_in_shed"] = park_acres_in(sheds, hard_union)   # overlaps dissolved
     out["hard_parks_in_shed"] = pd.Series(parks.sindex.query(sheds.geometry, predicate="intersects")[0])         .value_counts().reindex(range(len(sheds)), fill_value=0).to_numpy()
     out["all_park_acres_in_shed"] = park_acres_in(sheds, cff)      # every CFF provider (SPPR basis)
     out["park_acres_per_1000"] = out["all_park_acres_in_shed"] / (out["served_population"] / 1000)
@@ -194,7 +195,10 @@ def aggregate(blocks, sheds, parks, cff):
 def main():
     parks = gpd.read_file(C.INTERIM / "parks.gpkg")
     cff = get_cff_parks()
-    cff = gpd.GeoDataFrame(geometry=[cff.union_all()], crs=cff.crs).explode(index_parts=False).reset_index(drop=True)
+    # all providers = every CFF holding + the HARD inventory (some HARD parks are missing or
+    # drawn smaller in CFF), dissolved so nothing is counted twice
+    allp = pd.concat([cff[["geometry"]], parks[["geometry"]].to_crs(cff.crs)], ignore_index=True)
+    cff = gpd.GeoDataFrame(geometry=[allp.union_all()], crs=cff.crs).explode(index_parts=False).reset_index(drop=True)
     boundary = gpd.read_file(C.BOUNDARY_SHP).to_crs(C.ANALYSIS_CRS)
     blocks = load_blocks()
     print(f"populated blocks: {len(blocks):,}")

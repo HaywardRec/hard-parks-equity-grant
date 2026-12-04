@@ -9,7 +9,7 @@ CFF/TPL-style park-access ("park-poor") measures, and an SPPR Community FactFind
 
 ```
 python scripts/00_park_inventory.py   # 132-park inventory (3/18/26 parks + edits + 9/20/26 amenity acres)
-python scripts/01_build_sheds.py      # walk10, walk20, drive10, drive20 sheds (OSM, osmnx)
+python scripts/01_build_sheds.py      # walk10, walk20, drive10 sheds (OSM, osmnx)
 python scripts/02_census.py           # 2020 blocks + ACS 2020-2024 block groups for counties the sheds touch
 python scripts/03_aggregate.py        # park x shed indicators
 python scripts/04_sppr_halfmile.py    # SPPR / CFF half-mile replica
@@ -20,13 +20,13 @@ python scripts/06_dashboard_data.py   # package outputs for dashboard/
 ## Dashboard
 
 Open `dashboard/index.html` directly in a browser (no server needed). Toggle Walk 10 / Walk 20 /
-Drive 10 / Drive 20, color parks by any indicator (darker = more need), filter by type or SPPR
+Drive 10, color parks by any indicator (darker = more need), filter by type or SPPR
 park-poor, click a park to see all four service areas side by side, its SPPR half-mile numbers
 and amenity acres. Layers: the selected park's service area, block-group park need, HARD
 boundary. Rerun `06_dashboard_data.py` after changing any earlier step. The original
 `HARD_Final_Deliverable/hard-parks-equity-dashboard` is left unchanged.
 
-`01` can be limited to some sheds: `python scripts/01_build_sheds.py drive10 drive20`.
+`01` can be limited to some sheds: `python scripts/01_build_sheds.py drive10`.
 The first run downloads OpenStreetMap streets (walk ~4 min, drive ~25 min); later runs use the cache.
 
 Setup: `pip install geopandas osmnx pygris python-dotenv requests` and copy `.env.example` to `.env`.
@@ -59,9 +59,10 @@ Center Open Space and Trails has no amenity data.
 
 **Sheds.** Walk: street nodes within 40 m of the park boundary are entry points; shortest
 paths out along OSM walkable streets at 3 mph; reached streets buffered 50 m. Drive: OSM
-drivable roads with speed limits; each 2020 block is snapped to its nearest road node and is
-in the shed if a driver can reach the park from there in time. Drive sheds are an upper
-bound (no traffic or signal delay): 10 min reaches ~7 mi, 20 min ~16 mi.
+drivable roads at 70% of speed limits (to approximate traffic and signals); each 2020 block
+is snapped to its nearest road node and is in the shed if a driver can reach the park from
+there in time. A 10-min drive reaches ~4.6 mi (median). The 20-min drive shed was dropped
+(too regional to describe a park's community).
 
 **Census in a shed (dasymetric).** ACS block-group counts are split to 2020 blocks by each
 block's 2020 population; blocks count by the share of their area inside the shed. Counts are
@@ -76,7 +77,7 @@ bracket). 75% AMI is TPL ParkServe's low-income definition; 30/50/80/120 are HUD
 **CalEnviroScreen 4.0** is on 2010 tracts, so it is attached by location (block point in
 tract polygon), then population-weighted.
 
-**Park acres.** `all_park_acres_in_shed` = every Community FactFinder holding (all agencies,
+**Park acres.** `all_park_acres_in_shed` = every Community FactFinder holding plus the HARD inventory (all agencies,
 all access types, overlaps dissolved). `park_acres_per_1000` and `park_poor_lt3` use it.
 `hard_park_acres_in_shed` = HARD parks only. Ratios are blank for sheds with < 100 residents.
 
@@ -96,7 +97,7 @@ and people of color; split into thirds.
 | File | Contents |
 |---|---|
 | `park_indicators_long.csv` | one row per park x shed |
-| `park_indicators_wide.csv` | one row per park; columns prefixed `walk10_`, `walk20_`, `drive10_`, `drive20_`; amenity acres |
+| `park_indicators_wide.csv` | one row per park; columns prefixed `walk10_`, `walk20_`, `drive10_`; amenity acres |
 | `sppr_halfmile.csv` | SPPR/CFF half-mile replica + eligibility flags |
 | `district_access_summary.json` | % of residents within 10/20-min walk (any provider / HARD only) |
 | `park_need_blockgroups.gpkg` | block-group park need map |
@@ -107,6 +108,6 @@ and people of color; split into thirds.
 
 - ACS block-group margins of error are large; small sheds (Shoreline sites) are noisy.
 - Population placement uses 2020 blocks; growth since 2020 is under-weighted.
-- Drive sheds assume free-flow speeds.
+- Drive sheds use a flat 70% of speed limits, not real traffic data.
 - CFF counts all holdings including restricted-access ones (e.g. golf courses).
 - School Recreation Sites are excluded from district access (most are closed to the public), except El Rancho Verde Park.

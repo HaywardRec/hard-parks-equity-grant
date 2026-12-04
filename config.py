@@ -61,7 +61,6 @@ SHEDS = {
     "walk10":  ("walk",  10),
     "walk20":  ("walk",  20),
     "drive10": ("drive", 10),
-    "drive20": ("drive", 20),
 }
 
 # How close a street node must be to a park boundary to count as an entry point (m)

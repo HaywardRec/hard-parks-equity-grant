@@ -12,7 +12,7 @@ Uses OpenStreetMap streets via osmnx (free). For each park:
 Outputs
   data/raw/osm/{walk,drive}.graphml      cached street networks
   data/interim/parks.gpkg                 131 dissolved park polygons
-  data/interim/sheds.gpkg                 one layer per shed (walk10, walk20, drive10, drive20)
+  data/interim/sheds.gpkg                 one layer per shed (walk10, walk20, drive10)
 """
 import sys
 import time

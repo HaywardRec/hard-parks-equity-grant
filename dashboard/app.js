@@ -49,7 +49,7 @@
     I("halfmile_people_in_poverty", "SPPR: people in poverty (half mile)", "SPPR half mile", "int", "high", "sppr"),
   ];
   const BY_KEY = Object.fromEntries(INDICATORS.map((d) => [d.key, d]));
-  const SHEDS = { walk10: "Walk 10", walk20: "Walk 20", drive10: "Drive 10", drive20: "Drive 20" };
+  const SHEDS = { walk10: "Walk 10", walk20: "Walk 20", drive10: "Drive 10" };
   const DETAIL_ROWS = [
     ["People", ["served_population", "children_share", "senior_share", "people_of_color_share",
                 "limited_english_hh_share", "no_vehicle_hh_share"]],
