@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HARD Parks Equity Explorer v2</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title">
+      <h1>HARD Parks Equity Explorer</h1>
+      <span class="subtitle">132 parks · ACS 2020–2024 · CalEnviroScreen 4.0 · Community FactFinder parks</span>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Service area">
+      <button data-shed="walk10" class="on" role="radio" aria-checked="true">Walk 10 min</button>
+      <button data-shed="walk20" role="radio" aria-checked="false">Walk 20 min</button>
+      <button data-shed="drive10" role="radio" aria-checked="false">Drive 10 min</button>
+      <button data-shed="drive20" role="radio" aria-checked="false">Drive 20 min</button>
+    </div>
+  </header>
+
+  <aside class="side">
+    <section class="block">
+      <label class="lbl" for="indicator">Color parks by</label>
+      <select id="indicator"></select>
+      <p id="indicatorNote" class="note"></p>
+    </section>
+
+    <section class="block">
+      <div class="lbl">Filter</div>
+      <input id="search" type="search" placeholder="Search park name…" />
+      <select id="ptype"><option value="">All park types</option></select>
+      <label class="chk"><input type="checkbox" id="onlyParkPoor" /> SPPR park-poor only (&lt; 3 ac / 1,000, half mile)</label>
+    </section>
+
+    <section class="block">
+      <div class="lbl">Map layers</div>
+      <label class="chk"><input type="checkbox" id="layerShed" checked /> Selected park's service area</label>
+      <label class="chk"><input type="checkbox" id="layerNeed" /> Park need (block groups)</label>
+      <label class="chk"><input type="checkbox" id="layerBoundary" checked /> HARD boundary</label>
+    </section>
+
+    <section class="block tiles" id="tiles"></section>
+
+    <section class="block grow">
+      <div class="lbl row"><span id="rankTitle">Ranked by need</span><span id="rankCount" class="muted"></span></div>
+      <ol id="rankList" class="rank"></ol>
+    </section>
+  </aside>
+
+  <main class="mapwrap">
+    <div id="map"></div>
+    <div id="legend" class="legend"></div>
+    <div id="loading" class="loading" hidden>Loading service areas…</div>
+  </main>
+
+  <aside class="detail" id="detail">
+    <div class="empty">
+      <h2>Select a park</h2>
+      <p>Click a park on the map or in the list to compare its walk and drive service areas side by side.</p>
+      <div class="method">
+        <h3>How to read this</h3>
+        <ul>
+          <li><b>Service areas</b> follow real streets (OpenStreetMap). Walk = 3 mph. Drive = 70% of speed limits to approximate traffic.</li>
+          <li><b>Census values</b> count only the people inside each area, using 2020 Census blocks to split block groups.</li>
+          <li><b>AMI</b> = Oakland–Fremont–Berkeley median household income ($128,560).</li>
+          <li><b>Park acres</b> count every provider Community FactFinder counts (HARD, EBRPD, cities…).</li>
+          <li><b>SPPR half-mile</b> replicates the state's Community FactFinder report for a pin in the middle of the park.</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="./data/parks.js"></script>
+<script src="./data/park_need.js"></script>
+<script src="./data/summary.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

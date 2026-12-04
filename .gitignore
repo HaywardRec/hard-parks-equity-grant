@@ -1,0 +1,16 @@
+# secrets
+.env
+
+# large / re-downloadable inputs (scripts rebuild them)
+data/raw/osm/
+data/raw/census/
+data/raw/calenviro/
+data/interim/
+
+# python / OS clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+desktop.ini

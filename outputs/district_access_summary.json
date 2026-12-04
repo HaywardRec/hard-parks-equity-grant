@@ -1,0 +1,52 @@
+{
+  "district_population": 300085,
+  "excluded_from_access": [
+    "Arroyo Swim Center",
+    "Bohannon Athletoc Fields",
+    "Bret Harte Play Field",
+    "Canyon Middle School",
+    "Castro Valley Swim Center",
+    "Creekside Middle School",
+    "Edendale Middle School",
+    "Stonebrae Elementary School"
+  ],
+  "non_hard_holdings_counted": 512,
+  "non_hard_providers": {
+    "East Bay Regional Park District": 302,
+    "Union City, City of": 38,
+    "Hayward, City of": 32,
+    "Alameda County Flood Control and Water Conservation District": 27,
+    "San Leandro, City of": 15,
+    "Pacific Gas and Electric": 15,
+    "Fremont, City of": 15,
+    "Alameda, County of": 14,
+    "San Ramon, City of": 11,
+    "Dublin, City of": 10,
+    "United States Fish and Wildlife Service": 8,
+    "California Department of Fish and Wildlife": 7,
+    "Oakland, City of": 7,
+    "Pleasanton, City of": 6,
+    "California State Lands Commission": 2,
+    "Danville, Town of": 1,
+    "East Bay Municipal Utility District": 1,
+    "Trust for Public Land": 1
+  },
+  "pct_pop_within_10min_walk_any_provider": 0.7445,
+  "pct_pop_within_20min_walk_any_provider": 0.9875,
+  "pct_pop_within_10min_walk_hard_only": 0.6966,
+  "pct_pop_within_20min_walk_hard_only": 0.979,
+  "pct_pop_within_10min_walk_hard_all": 0.7164,
+  "pct_pop_within_20min_walk_hard_all": 0.9808,
+  "park_need_block_groups": {
+    "Mostly served (75%+ within 10-min walk)": 114,
+    "Very high": 27,
+    "Moderate": 26,
+    "High": 26
+  },
+  "park_need_unserved_pop": {
+    "Moderate": 20323.0,
+    "High": 20903.0,
+    "Very high": 29015.0,
+    "Mostly served (75%+ within 10-min walk)": 6444.0
+  }
+}
