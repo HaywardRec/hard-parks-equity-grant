@@ -46,6 +46,10 @@ EXCLUDE_P_TYPES = ["School Recreation Site"]      # mostly closed to the public
 KEEP_ANYWAY = ["El Rancho Verde Park"]            # school site that is open as a park
 UNSERVED_MIN = 0.25
 LABEL_SERVED = "Mostly served (75%+ within 10-min walk)"
+RACE_GROUPS = {"hispanic": "pop_hisp", "asian_nh": "pop_nh_asian", "white_nh": "pop_nh_white",
+               "black_nh": "pop_nh_black", "two_plus_nh": "pop_nh_two_plus",
+               "pacific_islander_nh": "pop_nh_nhpi", "aian_nh": "pop_nh_aian",
+               "some_other_nh": "pop_nh_some_other", "people_of_color": "pop_poc"}
 
 
 def nearest_park_distance(G, nodes, sindex, park_geoms):
@@ -95,6 +99,12 @@ def main():
         for m in (10, 20):
             share = float(blocks.loc[walk_min <= m, "pop"].sum() / blocks["pop"].sum())
             summary[f"pct_pop_within_{m}min_walk_{name}"] = round(share, 4)
+        if name == "any_provider":
+            near = walk_min <= 10
+            summary["race_ethnicity"] = {
+                g: {"district_share": round(float(blocks[c].sum() / blocks["pop"].sum()), 4),
+                    "pct_within_10min_walk": round(float(blocks.loc[near, c].sum() / blocks[c].sum()), 4)}
+                for g, c in RACE_GROUPS.items()}
         print(f"  {name:13s}: {summary[f'pct_pop_within_10min_walk_{name}']:.1%} within 10 min, "
               f"{summary[f'pct_pop_within_20min_walk_{name}']:.1%} within 20 min")
 
@@ -105,8 +115,14 @@ def main():
                       "unserved_u18": blocks["pop_u18"] * unserved,
                       "unserved_lowinc_hh": blocks["hh_below_75ami"] * unserved,
                       "unserved_poc": blocks["pop_poc"] * unserved,
-                      "unserved_acres": blocks["ALAND20"] * unserved / ACRE}).groupby("bg_geoid").sum()
+                      "unserved_acres": blocks["ALAND20"] * unserved / ACRE,
+                      "pop_poc": blocks["pop_poc"], "pop_hisp": blocks["pop_hisp"],
+                      "pop_nh_asian": blocks["pop_nh_asian"], "pop_nh_white": blocks["pop_nh_white"],
+                      "pop_nh_black": blocks["pop_nh_black"]}).groupby("bg_geoid").sum()
     g["pct_unserved"] = g["unserved_pop"] / g["pop"].replace(0, np.nan)
+    for c, s in [("pop_poc", "poc_share"), ("pop_hisp", "hispanic_share"), ("pop_nh_asian", "asian_nh_share"),
+                 ("pop_nh_white", "white_nh_share"), ("pop_nh_black", "black_nh_share")]:
+        g[s] = g[c] / g["pop"].replace(0, np.nan)
     need = g[g["pct_unserved"] >= UNSERVED_MIN].copy()
     for k in ("unserved_pop", "unserved_u18", "unserved_lowinc_hh", "unserved_poc"):
         need[k + "_pctl"] = (need[k] / need["unserved_acres"].replace(0, np.nan)).rank(pct=True)

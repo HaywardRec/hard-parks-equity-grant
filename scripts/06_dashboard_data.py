@@ -22,6 +22,7 @@ SHED_FIELDS = [
     "shed_acres", "served_population", "pop_density_per_acre",
     "children_share", "senior_share", "people_of_color_share", "hispanic_share",
     "white_nh_share", "black_nh_share", "asian_nh_share", "pacific_islander_nh_share",
+    "aian_nh_share", "two_plus_nh_share", "some_other_nh_share",
     "limited_english_hh_share", "no_vehicle_hh_share",
     "median_hh_income", "median_hh_income_cff_style",
     "hh_below_30ami_share", "hh_below_50ami_share", "hh_below_75ami_share",
@@ -93,7 +94,8 @@ def main():
     # park need block groups + district summary
     need = gpd.read_file(C.OUTPUTS / "park_need_blockgroups.gpkg").to_crs(4326)
     need["geometry"] = need.geometry.simplify(0.00005)
-    need = need[["bg_geoid", "pop", "unserved_pop", "pct_unserved", "park_need_score", "park_need", "geometry"]]
+    need = need[["bg_geoid", "pop", "unserved_pop", "pct_unserved", "park_need_score", "park_need",
+             "poc_share", "hispanic_share", "asian_nh_share", "white_nh_share", "black_nh_share", "geometry"]]
     gj = json.loads(need.to_json(na="null"))
     for f in gj["features"]:
         f["properties"] = {k: clean(v) for k, v in f["properties"].items()}

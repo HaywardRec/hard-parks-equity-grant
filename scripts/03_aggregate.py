@@ -41,7 +41,8 @@ ACRE = 4046.856
 UNSERVED_MIN = 0.25   # block group is ranked for need if >=25% of residents lack a 10-min walk
 LABEL_SERVED = "Mostly served (75%+ within 10-min walk)"
 COUNT_COLS = ["pop", "pop_u18", "pop_65p", "pop_hisp", "pop_nh_white", "pop_nh_black",
-              "pop_nh_asian", "pop_nh_nhpi", "pop_nh_other", "pop_poc",
+              "pop_nh_asian", "pop_nh_nhpi", "pop_nh_aian", "pop_nh_some_other",
+              "pop_nh_two_plus", "pop_poc",
               "pov_universe", "pop_below_100fpl", "pop_below_200fpl",
               "hh", "hh_below_30ami", "hh_below_50ami", "hh_below_75ami", "hh_below_80ami",
               "hh_below_120ami", "occ_units", "renter_hh",
@@ -72,7 +73,8 @@ SHARES = {  # name: (numerator, denominator)
     "children_share": ("pop_u18", "pop"), "senior_share": ("pop_65p", "pop"),
     "hispanic_share": ("pop_hisp", "pop"), "white_nh_share": ("pop_nh_white", "pop"),
     "black_nh_share": ("pop_nh_black", "pop"), "asian_nh_share": ("pop_nh_asian", "pop"),
-    "pacific_islander_nh_share": ("pop_nh_nhpi", "pop"), "other_multi_nh_share": ("pop_nh_other", "pop"),
+    "pacific_islander_nh_share": ("pop_nh_nhpi", "pop"), "aian_nh_share": ("pop_nh_aian", "pop"),
+    "two_plus_nh_share": ("pop_nh_two_plus", "pop"), "some_other_nh_share": ("pop_nh_some_other", "pop"),
     "people_of_color_share": ("pop_poc", "pop"),
     "poverty_share": ("pop_below_100fpl", "pov_universe"),
     "below_200pct_poverty_share": ("pop_below_200fpl", "pov_universe"),

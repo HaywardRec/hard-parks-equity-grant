@@ -9,14 +9,21 @@
     I("served_population", "Residents in service area", "People", "int", "high"),
     I("children_share", "Children (under 18)", "People", "pct", "high"),
     I("senior_share", "Seniors (65+)", "People", "pct", "high"),
-    I("people_of_color_share", "People of color", "People", "pct", "high"),
-    I("hispanic_share", "Hispanic / Latino", "People", "pct", "high"),
-    I("black_nh_share", "Black", "People", "pct", "high"),
-    I("asian_nh_share", "Asian", "People", "pct", "high"),
-    I("pacific_islander_nh_share", "Pacific Islander", "People", "pct", "high"),
     I("limited_english_hh_share", "Limited-English households", "People", "pct", "high"),
     I("no_vehicle_hh_share", "Households with no car", "People", "pct", "high"),
     I("pop_density_per_acre", "Residents per acre", "People", "num1", "high"),
+
+    I("people_of_color_share", "People of color", "Race & ethnicity", "pct", "high", "shed",
+      "Everyone except non-Hispanic White residents."),
+    I("hispanic_share", "Hispanic / Latino (any race)", "Race & ethnicity", "pct", "high"),
+    I("asian_nh_share", "Asian", "Race & ethnicity", "pct", "high"),
+    I("white_nh_share", "White", "Race & ethnicity", "pct", "low", "shed",
+      "Darker = lower White share (more people of color)."),
+    I("black_nh_share", "Black / African American", "Race & ethnicity", "pct", "high"),
+    I("two_plus_nh_share", "Two or more races", "Race & ethnicity", "pct", "high"),
+    I("pacific_islander_nh_share", "Native Hawaiian / Pacific Islander", "Race & ethnicity", "pct", "high"),
+    I("aian_nh_share", "American Indian / Alaska Native", "Race & ethnicity", "pct", "high", "shed",
+      "Very small counts — margins of error are large."),
 
     I("median_hh_income", "Median household income", "Income", "usd", "low", "shed", "Pooled from household income brackets."),
     I("hh_below_30ami_share", "Households ≤ 30% AMI (extremely low)", "Income", "pct", "high"),
@@ -49,9 +56,22 @@
     I("halfmile_people_in_poverty", "SPPR: people in poverty (half mile)", "SPPR half mile", "int", "high", "sppr"),
   ];
   const BY_KEY = Object.fromEntries(INDICATORS.map((d) => [d.key, d]));
+  // Race & ethnicity composition. Order = categorical palette slots 1-8 (colors follow the
+  // group, never its size). Non-Hispanic for every race group; Hispanic is any race.
+  const RACE = [
+    ["hispanic_share", "hispanic", "Hispanic / Latino"],
+    ["asian_nh_share", "asian_nh", "Asian"],
+    ["white_nh_share", "white_nh", "White"],
+    ["black_nh_share", "black_nh", "Black"],
+    ["two_plus_nh_share", "two_plus_nh", "Two or more"],
+    ["pacific_islander_nh_share", "pacific_islander_nh", "Pacific Islander"],
+    ["aian_nh_share", "aian_nh", "American Indian / Alaska Native"],
+    ["some_other_nh_share", "some_other_nh", "Some other race"],
+  ];
+  const DISTRICT_RACE = (window.DISTRICT && window.DISTRICT.race_ethnicity) || {};
   const SHEDS = { walk10: "Walk 10", walk20: "Walk 20", drive10: "Drive 10" };
   const DETAIL_ROWS = [
-    ["People", ["served_population", "children_share", "senior_share", "people_of_color_share",
+    ["People", ["served_population", "children_share", "senior_share",
                 "limited_english_hh_share", "no_vehicle_hh_share"]],
     ["Income", ["median_hh_income", "hh_below_30ami_share", "hh_below_80ami_share",
                 "below_200pct_poverty_share", "renter_share", "rent_burdened_share"]],
@@ -144,7 +164,9 @@
     onEachFeature: (f, l) => {
       const p = f.properties;
       l.bindTooltip(`<div class="tip"><b>Park need: ${esc(p.park_need)}</b>` +
-        `<span class="t">${fmt(p.pct_unserved, "pct")} of ${fmt(p.pop, "int")} residents beyond a 10-min walk to any park</span></div>`, { sticky: true });
+        `<span class="t">${fmt(p.pct_unserved, "pct")} of ${fmt(p.pop, "int")} residents beyond a 10-min walk to any park</span>` +
+        `<span class="t">${fmt(p.poc_share, "pct")} people of color · ${fmt(p.hispanic_share, "pct")} Hispanic · ` +
+        `${fmt(p.asian_nh_share, "pct")} Asian · ${fmt(p.white_nh_share, "pct")} White · ${fmt(p.black_nh_share, "pct")} Black</span></div>`, { sticky: true });
     },
   });
 
@@ -273,11 +295,41 @@
     document.getElementById("tiles").innerHTML = tiles.map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${esc(k)}</div></div>`).join("");
   }
 
+  function raceBar(label, shares, cur) {
+    const parts = RACE.map(([, , name], i) => ({ name, v: shares[i] || 0, i })).filter((d) => d.v > 0);
+    const aria = `${label}: ` + parts.map((d) => `${d.name} ${fmt(d.v, "pct")}`).join(", ");
+    return `<div class="rrow${cur ? " cur" : ""}"><span class="rk">${esc(label)}</span>` +
+      `<div class="rbar" role="img" aria-label="${esc(aria)}">` +
+      parts.map((d) => `<span class="rseg" style="flex:${d.v} 1 0;background:var(--series-${d.i + 1})" ` +
+        `title="${esc(d.name)}: ${fmt(d.v, "pct")}">${d.v >= 0.15 ? Math.round(d.v * 100) + "%" : ""}</span>`).join("") +
+      `</div></div>`;
+  }
+
+  function renderRace(p) {
+    const cols = Object.keys(SHEDS).map((s) => ({ key: s, label: SHEDS[s], cur: s === state.shed,
+      shares: RACE.map(([k]) => (p.sheds[s] || {})[k]) }));
+    cols.push({ key: "district", label: "HARD district", cur: false,
+      shares: RACE.map(([, d]) => (DISTRICT_RACE[d] || {}).district_share) });
+    const bars = cols.map((c) => raceBar(c.label, c.shares, c.cur)).join("");
+    const rows = RACE.map(([, , name], i) =>
+      `<tr><td><span class="sw" style="background:var(--series-${i + 1})"></span>${esc(name)}</td>` +
+      cols.map((c) => `<td class="${c.cur ? "cur" : ""}">${fmt(c.shares[i], "pct")}</td>`).join("") + "</tr>");
+    const poc = `<tr class="tot"><td>People of color</td>` + Object.keys(SHEDS).map((s) =>
+      `<td class="${s === state.shed ? "cur" : ""}">${fmt(value(p._f, "people_of_color_share", s), "pct")}</td>`).join("") +
+      `<td>${fmt((DISTRICT_RACE.people_of_color || {}).district_share, "pct")}</td></tr>`;
+    return `<h3>Race &amp; ethnicity</h3><div class="race">${bars}</div>
+      <table class="cmp race-t"><thead><tr><th></th>${cols.map((c) =>
+        `<th class="${c.cur ? "cur" : ""}">${c.key === "district" ? "District" : esc(c.label)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.join("")}${poc}</tbody></table>
+      <p class="note">ACS 2020–2024. Race groups are non-Hispanic; Hispanic / Latino is any race. Small groups have large margins of error.</p>`;
+  }
+
   function renderDetail() {
     const el = document.getElementById("detail");
     const f = parks.find((x) => x.properties.park_name === state.selected);
     if (!f) return;
     const p = f.properties, sp = p.sppr || {};
+    p._f = f;
     const badges = [];
     if (sp.sppr_park_poor) badges.push(`<span class="badge flag">SPPR park-poor</span>`);
     if (sp.sppr_below_income_threshold) badges.push(`<span class="badge flag">Below 80% CA median income</span>`);
@@ -311,6 +363,7 @@
       <h3>Service areas compared</h3>
       <table class="cmp"><thead><tr><th></th>${Object.entries(SHEDS).map(([s, lab]) =>
         `<th class="${s === state.shed ? "cur" : ""}">${lab}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
+      ${renderRace(p)}
       <h3>SPPR half-mile (Community FactFinder replica)</h3>
       <table class="cmp"><tbody>
         <tr><td>Residents</td><td>${fmt(sp.halfmile_population, "int")}</td></tr>
@@ -374,6 +427,19 @@
     if (li) select(li.dataset.park);
   });
 
+  function renderAccessByRace() {
+    const el = document.getElementById("raceAccess");
+    if (!el || !DISTRICT_RACE.hispanic) return;
+    const rows = RACE.slice(0, 6).map(([, d, name], i) => [name, DISTRICT_RACE[d], i]);
+    el.innerHTML = `<h3>Walk access by race &amp; ethnicity</h3>
+      <table class="cmp race-t"><thead><tr><th></th><th>Share of district</th><th>Within 10-min walk</th></tr></thead><tbody>` +
+      rows.map(([name, r, i]) => `<tr><td><span class="sw" style="background:var(--series-${i + 1})"></span>${esc(name)}</td>` +
+        `<td>${fmt(r.district_share, "pct")}</td><td>${fmt(r.pct_within_10min_walk, "pct")}</td></tr>`).join("") +
+      `<tr class="tot"><td>All residents</td><td>100%</td><td>${fmt(window.DISTRICT.pct_pop_within_10min_walk_any_provider, "pct")}</td></tr>` +
+      `</tbody></table><p class="note">Residents within a 10-min walk of any park (any provider). Smaller groups omitted (under 0.5% of residents).</p>`;
+  }
+
   renderTiles();
+  renderAccessByRace();
   renderAll();
 })();

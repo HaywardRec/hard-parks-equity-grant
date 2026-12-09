@@ -33,6 +33,44 @@
   },
   "pct_pop_within_10min_walk_any_provider": 0.7445,
   "pct_pop_within_20min_walk_any_provider": 0.9875,
+  "race_ethnicity": {
+    "hispanic": {
+      "district_share": 0.3683,
+      "pct_within_10min_walk": 0.7431
+    },
+    "asian_nh": {
+      "district_share": 0.2899,
+      "pct_within_10min_walk": 0.7565
+    },
+    "white_nh": {
+      "district_share": 0.1852,
+      "pct_within_10min_walk": 0.7162
+    },
+    "black_nh": {
+      "district_share": 0.0851,
+      "pct_within_10min_walk": 0.7655
+    },
+    "two_plus_nh": {
+      "district_share": 0.0464,
+      "pct_within_10min_walk": 0.7336
+    },
+    "pacific_islander_nh": {
+      "district_share": 0.0181,
+      "pct_within_10min_walk": 0.793
+    },
+    "aian_nh": {
+      "district_share": 0.0025,
+      "pct_within_10min_walk": 0.7202
+    },
+    "some_other_nh": {
+      "district_share": 0.0045,
+      "pct_within_10min_walk": 0.7783
+    },
+    "people_of_color": {
+      "district_share": 0.8148,
+      "pct_within_10min_walk": 0.7509
+    }
+  },
   "pct_pop_within_10min_walk_hard_only": 0.6966,
   "pct_pop_within_20min_walk_hard_only": 0.979,
   "pct_pop_within_10min_walk_hard_all": 0.7164,

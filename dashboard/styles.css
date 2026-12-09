@@ -17,6 +17,9 @@
   --need-served: #e4e3df;
   --nodata: #bdbbb5;
   --shed: #6250d6;
+  /* categorical (race & ethnicity), validated slot order */
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -37,6 +40,8 @@
     --need-served: #2e2e2b;
     --nodata: #55544f;
     --shed: #9085e9;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+    --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
   }
 }
 
@@ -144,3 +149,16 @@ table.cmp tr.grp td { padding-top: 10px; font-size: 11px; font-weight: 650; text
   .app { grid-template-columns: 260px 1fr; grid-template-areas: "top top" "side map" "detail detail"; grid-template-rows: auto 1fr auto; }
   .detail { max-height: 45vh; }
 }
+
+/* race & ethnicity composition */
+.race { display: grid; gap: 5px; margin-bottom: 8px; }
+.rrow { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 8px; }
+.rrow .rk { color: var(--text-secondary); font-size: 12px; }
+.rrow.cur .rk { color: var(--text-primary); font-weight: 650; }
+.rbar { display: flex; gap: 2px; height: 22px; }
+.rseg { min-width: 0; border-radius: 4px; color: #fff; font-size: 11px; font-weight: 600;
+        line-height: 22px; padding-left: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rseg[style*="--series-4"] { color: #0b0b0b; }
+table.race-t .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+table.race-t tr.tot td { font-weight: 650; color: var(--text-primary); border-bottom: 0; }
+table.race-t td { font-size: 12px; }

@@ -68,6 +68,14 @@ there in time. A 10-min drive reaches ~4.6 mi (median). The 20-min drive shed wa
 block's 2020 population; blocks count by the share of their area inside the shed. Counts are
 summed and shares recomputed. Assumes characteristics are uniform within a block group.
 
+**Race & ethnicity.** ACS B03002, eight mutually exclusive groups that sum to 100%: Hispanic/Latino
+(any race) and non-Hispanic White, Black, Asian, Native Hawaiian/Pacific Islander, American Indian/Alaska
+Native, some other race, two or more races (`*_share` columns). People of color = everyone except
+non-Hispanic White. Step 05 adds each group's district share and % within a 10-min walk of any park
+(`race_ethnicity` in `district_access_summary.json`); the park-need layer carries block-group shares.
+The dashboard shows a composition bar per service area beside the district baseline. AIAN, Pacific
+Islander and some-other-race counts are small; their margins of error are large.
+
 **Median income.** `median_hh_income` = median of pooled household-income brackets (B19001).
 `median_hh_income_cff_style` = population-weighted mean of block-group medians (what CFF does).
 
@@ -99,7 +107,7 @@ and people of color; split into thirds.
 | `park_indicators_long.csv` | one row per park x shed |
 | `park_indicators_wide.csv` | one row per park; columns prefixed `walk10_`, `walk20_`, `drive10_`; amenity acres |
 | `sppr_halfmile.csv` | SPPR/CFF half-mile replica + eligibility flags |
-| `district_access_summary.json` | % of residents within 10/20-min walk (any provider / HARD only) |
+| `district_access_summary.json` | % of residents within 10/20-min walk (any provider / HARD only); walk access by race & ethnicity |
 | `park_need_blockgroups.gpkg` | block-group park need map |
 | `block_access.gpkg` | walking minutes to nearest park for every block |
 | `sheds_*.geojson` | shed outlines (WGS84) for the dashboard |

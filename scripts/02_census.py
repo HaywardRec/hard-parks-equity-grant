@@ -105,13 +105,22 @@ def get_acs(county_fips):
         df = pd.concat(frames, ignore_index=True)
         df.to_csv(raw, index=False)
 
-    md = census_get(url, {"get": "NAME,B19013_001E",
-                          "for": f"metropolitan division:{C.AMI_METRO_DIVISION}",
-                          "in": f"metropolitan statistical area/micropolitan statistical area:{C.AMI_MSA}"})
-    name = md["NAME"].iloc[0].split(";")[0]
+    try:
+        md = census_get(url, {"get": "NAME,B19013_001E",
+                              "for": f"metropolitan division:{C.AMI_METRO_DIVISION}",
+                              "in": f"metropolitan statistical area/micropolitan statistical area:{C.AMI_MSA}"})
+        name, ami = md["NAME"].iloc[0].split(";")[0], float(md["B19013_001E"].iloc[0])
+    except requests.exceptions.ConnectionError:
+        # offline: reuse the AMI from the last run if it was for the same ACS year
+        meta_path = C.INTERIM / "census_meta.json"
+        meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+        if meta.get("acs_year") != C.ACS_YEAR or "(override" in meta.get("ami_reference", ""):
+            raise
+        name, ami = meta["ami_reference"].split(" (")[0], float(meta["ami"])
+        print(f"  Census API unreachable; reusing cached AMI ${ami:,.0f} from census_meta.json")
     if C.AMI_OVERRIDE:
         return df, float(C.AMI_OVERRIDE), f"{name} (override: HUD AMI)"
-    return df, float(md["B19013_001E"].iloc[0]), f"{name} (ACS median household income)"
+    return df, ami, f"{name} (ACS median household income)"
 
 
 def share_below(row_counts, threshold):
@@ -141,7 +150,9 @@ def derive(df, regional_median):
     out["pop_nh_black"] = v("B03002_004E")
     out["pop_nh_asian"] = v("B03002_006E")
     out["pop_nh_nhpi"] = v("B03002_007E")
-    out["pop_nh_other"] = s(["B03002_005E", "B03002_008E", "B03002_009E"])
+    out["pop_nh_aian"] = v("B03002_005E")          # American Indian / Alaska Native
+    out["pop_nh_some_other"] = v("B03002_008E")    # some other race alone
+    out["pop_nh_two_plus"] = v("B03002_009E")      # two or more races
     out["pop_poc"] = out["pop"] - out["pop_nh_white"]
     out["pov_universe"] = v("C17002_001E")
     out["pop_below_100fpl"] = s(["C17002_002E", "C17002_003E"])
