@@ -5,7 +5,9 @@ disk (file://) without a local server. Shed outlines are one file per shed and a
 loaded only when needed.
 """
 import json
+import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import geopandas as gpd
@@ -108,6 +110,12 @@ def main():
     summary["census"] = census
     summary["drive_speed_factor"] = C.DRIVE_SPEED_FACTOR
     write_js("summary.js", "DISTRICT", summary)
+
+    # bump ?v= on the dashboard's script/style links so browsers fetch the new files
+    # (GitHub Pages lets browsers cache them for 10 minutes otherwise)
+    page = C.ROOT / "dashboard" / "index.html"
+    stamp = datetime.now().strftime("%Y%m%d%H%M")
+    page.write_text(re.sub(r"\?v=\d+", f"?v={stamp}", page.read_text(encoding="utf-8")), encoding="utf-8")
 
 
 if __name__ == "__main__":
